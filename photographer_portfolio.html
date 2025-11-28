@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Portfolio de Sébastien Vouret, photographe professionnel spécialisé en portrait, voyages et événements. Basé en Île-de-France, Paris.">
+    <title>Sébastien Vouret | Photographe</title>
+    
+    <!-- Polices -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1a1a1a;
+            --secondary: #f5f5f5;
+            --accent: #666;
+            --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--secondary);
+            color: var(--primary);
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* ===== CURSEUR PERSONNALISÉ ===== */
+        .cursor {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 10000;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+            transform: translate(-50%, -50%);
+        }
+
+        .cursor.hovered {
+            transform: translate(-50%, -50%) scale(2);
+            border-color: var(--accent);
+        }
+
+        /* ===== LOGO ===== */
+        .logo {
+            position: fixed;
+            top: 2rem;
+            left: 2rem;
+            font-family: 'Syne', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            z-index: 1000;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .logo.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* ===== FLÈCHE RETOUR ===== */
+        .floating-back {
+            position: fixed;
+            top: 2rem;
+            left: 2rem;
+            width: 50px;
+            height: 50px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            cursor: pointer;
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--transition);
+        }
+
+        .floating-back.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .floating-back:hover {
+            transform: scale(1.1);
+        }
+
+        /* ===== MENU ===== */
+        nav {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            z-index: 1000;
+        }
+
+        .menu-pill {
+            background: white;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-link {
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* ===== SECTIONS ===== */
+        .page-section {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        /* ===== HEADER ===== */
+        header {
+            height: 100vh;
+            background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.5)), 
+                        url('https://i.imgur.com/TnYrnCb.jpg') center/cover;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .header-content {
+            text-align: center;
+            color: white;
+            z-index: 2;
+        }
+
+        .header-content h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .subtitle {
+            font-size: 1.5rem;
+            font-weight: 300;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+        }
+
+        /* ===== SÉPARATEURS ===== */
+        .gallery-separator {
+            padding: 6rem 2rem;
+            text-align: center;
+        }
+
+        .section-title {
+            font-family: 'Syne', sans-serif;
+            font-size: 4rem;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+        }
+
+        .title-reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease;
+        }
+
+        .title-reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ===== GALERIE HOME ===== */
+        .home-gallery {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem 6rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .image-wrapper {
+            position: relative;
+            overflow: hidden;
+            border-radius: 10px;
+            aspect-ratio: 4/5;
+            cursor: pointer;
+        }
+
+        .image-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        .image-wrapper:hover img {
+            transform: scale(1.1);
+        }
+
+        .caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.8));
+            color: white;
+            padding: 3rem 2rem 2rem;
+            transform: translateY(100%);
+            transition: transform 0.4s ease;
+        }
+
+        .image-wrapper:hover .caption {
+            transform: translateY(0);
+        }
+
+        .caption h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.1em;
+        }
+
+        .caption p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        /* ===== RÉVÉLATIONS ===== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ===== ABOUT ===== */
+        .about-section {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 2rem 6rem;
+        }
+
+        .about-content p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 2rem;
+            color: var(--accent);
+        }
+
+        /* ===== CONTACT ===== */
+        .contact-section {
+            padding: 6rem 2rem;
+            background: white;
+        }
+
+        .contact-card {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            gap: 3rem;
+            align-items: center;
+            background: var(--secondary);
+            padding: 3rem;
+            border-radius: 20px;
+        }
+
+        .contact-photo {
+            width: 250px;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .contact-info h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .contact-info h4 {
+            color: var(--accent);
+            font-weight: 400;
+            letter-spacing: 0.2em;
+            margin-bottom: 2rem;
+        }
+
+        .contact-item {
+            display: block;
+            margin: 1rem 0;
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 1.1rem;
+            transition: var(--transition);
+        }
+
+        .contact-item:hover {
+            color: var(--accent);
+            transform: translateX(10px);
+        }
+
+        .contact-item i {
+            margin-right: 1rem;
+            width: 20px;
+        }
+
+        /* ===== SUB HEADER ===== */
+        .sub-header {
+            padding: 8rem 2rem 4rem;
+            text-align: center;
+        }
+
+        /* ===== GRILLE GALERIE ===== */
+        .grid-gallery {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem 6rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .grid-gallery .image-wrapper {
+            aspect-ratio: 1;
+        }
+
+        /* ===== LIGHTBOX ===== */
+        .lightbox {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.95);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lightbox.active {
+            display: flex;
+        }
+
+        .lightbox-content {
+            position: relative;
+            max-width: 90%;
+            max-height: 90%;
+        }
+
+        #lightbox-img {
+            max-width: 100%;
+            max-height: 90vh;
+            object-fit: contain;
+        }
+
+        .lb-arrow {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            background: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .lb-prev {
+            left: 2rem;
+        }
+
+        .lb-next {
+            right: 2rem;
+        }
+
+        .lb-arrow:hover {
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .slide-out-left {
+            animation: slideOutLeft 0.3s ease forwards;
+        }
+
+        .slide-out-right {
+            animation: slideOutRight 0.3s ease forwards;
+        }
+
+        .slide-in-left {
+            animation: slideInLeft 0.5s ease forwards;
+        }
+
+        .slide-in-right {
+            animation: slideInRight 0.5s ease forwards;
+        }
+
+        @keyframes slideOutLeft {
+            to { transform: translateX(-100%); opacity: 0; }
+        }
+
+        @keyframes slideOutRight {
+            to { transform: translateX(100%); opacity: 0; }
+        }
+
+        @keyframes slideInLeft {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            body {
+                cursor: auto;
+            }
+
+            .cursor {
+                display: none;
+            }
+
+            .header-content h1 {
+                font-size: 3rem;
+            }
+
+            .section-title {
+                font-size: 2.5rem;
+            }
+
+            .menu-pill {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem 1.5rem;
+            }
+
+            .contact-card {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .contact-item:hover {
+                transform: none;
+            }
+
+            .home-gallery,
+            .grid-gallery {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cursor"></div>
+
+    <!-- LIGHTBOX -->
+    <div class="lightbox" id="lightbox">
+        <div class="lightbox-content">
+            <div class="lb-arrow lb-prev hover-trigger"><i class="fas fa-chevron-left"></i></div>
+            <img src="" alt="Full Screen" id="lightbox-img">
+            <div class="lb-arrow lb-next hover-trigger"><i class="fas fa-chevron-right"></i></div>
+        </div>
+    </div>
+
+    <!-- FLÈCHE RETOUR -->
+    <div class="floating-back hover-trigger" id="floating-back" onclick="goHome()">
+        <i class="fas fa-arrow-left"></i>
+    </div>
+
+    <!-- LOGO -->
+    <div class="logo hover-trigger" id="main-logo" onclick="goHome()">SV.</div>
+
+    <!-- MENU FLOTTANT -->
+    <nav>
+        <div class="menu-pill">
+            <span class="nav-link hover-trigger" onclick="smartNavigate('galeries')">Galeries</span>
+            <span class="nav-link hover-trigger" onclick="smartNavigate('about')">À Propos</span>
+            <span class="nav-link hover-trigger" onclick="smartNavigate('contact')">Contact</span>
+        </div>
+    </nav>
+
+    <!-- ================= PAGE D'ACCUEIL ================= -->
+    <div id="home" class="page-section active">
+        
+        <header>
+            <div class="header-content">
+                <h1>Sébastien Vouret</h1>
+                <p class="subtitle">Photographe</p>
+            </div>
+        </header>
+
+        <div class="gallery-separator" id="galeries-anchor">
+            <div class="title-reveal observe-me">
+                <h2 class="section-title">GALERIES</h2>
+            </div>
+        </div>
+
+        <section class="home-gallery">
+            <!-- VOYAGES -->
+            <div class="home-item">
+                <div class="image-wrapper hover-trigger reveal observe-me" onclick="openPage('voyages')">
+                    <img src="https://i.imgur.com/TnYrnCb.jpg" alt="Voyages">
+                    <div class="caption"><h3>VOYAGES</h3><p>Voir la galerie</p></div>
+                </div>
+            </div>
+            <!-- PORTRAIT -->
+            <div class="home-item">
+                <div class="image-wrapper hover-trigger reveal observe-me" onclick="openPage('portrait')">
+                    <img src="https://i.imgur.com/B8WMmd4.jpg" alt="Portrait">
+                    <div class="caption"><h3>PORTRAIT</h3><p>Voir la galerie</p></div>
+                </div>
+            </div>
+            <!-- ÉVÈNEMENTS -->
+            <div class="home-item">
+                <div class="image-wrapper hover-trigger reveal observe-me" onclick="openPage('events')">
+                    <img src="https://i.imgur.com/a4kWkPj.jpg" alt="Events">
+                    <div class="caption"><h3>ÉVÈNEMENTS</h3><p>Voir la galerie</p></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- À PROPOS -->
+        <div class="gallery-separator" id="about-anchor">
+            <div class="title-reveal observe-me">
+                <h2 class="section-title">À PROPOS</h2>
+            </div>
+        </div>
+
+        <section class="about-section">
+            <div class="about-content">
+                <p class="reveal observe-me">J'ai débuté mon parcours de photographe par la photographie de rue, un terrain d'exploration spontané et vivant. Rapidement attiré par d'autres horizons, je me suis tourné vers le portrait. En réalisant des séances pour des particuliers, j'ai appris à saisir l'essence des gens et des moments de vie qui comptent, tout en affinant mon regard et ma direction artistique.</p>
+                <p class="reveal observe-me">Mon évolution m'a ensuite conduit tout naturellement vers la photographie de plateau sur des tournages. Là, j'ai eu le privilège d'immortaliser l'énergie, les émotions et les instants décisifs d'une production, en passant de l'autre côté de l'objectif dans un environnement aussi intense que passionnant.</p>
+            </div>
+        </section>
+
+        <!-- CONTACT -->
+        <section class="contact-section" id="contact-anchor">
+            <div class="contact-card reveal observe-me">
+                <img src="https://i.imgur.com/BVwaoBA.jpg" alt="Sébastien Vouret" class="contact-photo hover-trigger">
+                <div class="contact-info">
+                    <h2>Sébastien Vouret</h2>
+                    <h4>PHOTOGRAPHE</h4>
+                    <a href="tel:0601463553" class="contact-item hover-trigger"><i class="fas fa-phone"></i> 06 01 46 35 53</a>
+                    <a href="mailto:seb.vouret@yahoo.com" class="contact-item hover-trigger"><i class="fas fa-envelope"></i> seb.vouret@yahoo.com</a>
+                    <div class="contact-item" style="margin-top: 1rem; font-size: 1rem; color: #666; font-weight: 400;">
+                        <i class="fas fa-map-marker-alt"></i> Île-de-France, Paris
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ================= GALERIES DÉTAILLÉES ================= -->
+
+    <!-- VOYAGES -->
+    <div id="voyages" class="page-section">
+        <div class="sub-header"><div class="title-reveal observe-me visible"><h2 class="section-title">VOYAGES</h2></div></div>
+        <div class="grid-gallery">
+            <div class="image-wrapper hover-trigger reveal observe-me"><img src="https://i.imgur.com/2GHgl29.jpg" alt="Voyage 1"></div>
+            <div class="image-wrapper hover-trigger reveal observe-me"><img src="https://i.imgur.com/nnXfep7.jpg" alt="Voyage 2"></div>
+            <div class="image-wrapper hover-trigger reveal observe-me"><img src="https://i.imgur.com/NY0vu1a.jpg" alt="Voyage 3"></div>
+            <div class="image-wrapper hover-trigger reveal observe-me"><img src="https://i.imgur.com/hJyCGbh.jpg" alt="Voyage 4"></div>
+            <div class="image-wrapper hover-trigger reveal observe-me"><img src="https://i.imgur.com/2HQhEPV.jpg" alt="Voyage 5"></div>
+            <div class="image-wrapper hover-trigger reveal observe-me"><img src="https://i.imgur.com/SVo9Yj5.jpg" alt="Voyage 6"></div>
+            <div class="image-wrapper hover-trigger reveal observe-me"><img src="https://i.imgur.com/hokpwYx.jpg" alt="Voyage 7"></div>
+            <div class="image-wrapper hover-trigger reveal observe-me"><img src="https://i.imgur.com/NtiNUo4.jpg" alt="Voyage 8"></div>
+        </div>
+    </div>
+
+    <!-- PORTRAIT -->
+    <div id="portrait" class="page-section">
+        <div class="sub-header"><div class="title-reveal observe-me visible"><h2 class="section-title">PORTRAIT</h2></div></div>
+        <div class="grid-gallery">
+            <div class="image-wrapper hover-trigger reveal observe-me"><img src="https://i.imgur.com/ZQHxPSf.jpg" alt="Portrait 1"></div>
+            <div class="image-wrapper hover-trigger reveal observe-me"><img src="https://i.imgur.com/SxsCXOx.jpg" alt="Portrait 2"></div>
+            <div class="image-wrapper hover-trigger reveal observe-me"><img src="https://i.imgur.com/WFXllXd.jpg" alt="Portrait 3"></div>
+            <div class="image-wrapper hover-trigger reveal observe-me"><img src="https://i.imgur.com/dGUHIG3.jpg" alt="Portrait 4"></div>
+            <div class="image-wrapper hover-trigger reveal observe-me"><img src="https://i.imgur.com/oReRVqN.jpg" alt="Portrait 5"></div>
+            <div class="image-wrapper hover-trigger reveal observe-me"><img src="https://i.imgur.com/4ByORiQ.jpg" alt="Portrait 6"></div>
+            <div class="image-wrapper hover-trigger reveal observe-me"><img src="https://i.imgur.com/krIOTqe.jpg" alt="Portrait 7"></div>
+            <div class="image-wrapper hover-trigger reveal observe-me"><img src="https://i.imgur.com/wWvashy.jpg" alt="Portrait 8"></div>
+            <div class="image-wrapper hover-trigger reveal observe-me"><img src="https://i.imgur.com/uU1GHFr.jpg" alt="Portrait 9"></div>
+        </div>
+    </div>
+
+    <!-- ÉVÈNEMENTS -->
+    <div id="events" class="page-section">
+        <div class="sub-header"><div class="title-reveal observe-me visible"><h2 class="section-title">ÉVÈNEMENTS</h2></div></div>
+        <div class="grid-gallery">
+            <div class="image-wrapper hover-trigger reveal observe-me"><img src="https://i.imgur.com/sHXJLvc.jpg" alt="Events 1"></div>
+            <div class="image-wrapper hover-trigger reveal observe-me"><img src="https://i.imgur.com/JyJzuxA.jpg" alt="Events 2"></div>
+            <div class="image-wrapper hover-trigger reveal observe-me"><img src="https://i.imgur.com/VNdLgWD.jpg" alt="Events 3"></div>
+            <div class="image-wrapper hover-trigger reveal observe-me"><img src="https://i.imgur.com/Y6akZpH.jpg" alt="Events 4"></div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        const homeSection = document.getElementById('home');
+        const floatingBack = document.getElementById('floating-back');
+        const mainLogo = document.getElementById('main-logo');
+        const pages = document.querySelectorAll('.page-section');
+
+        // OBSERVER
+        const observerOptions = { threshold: 0.1 };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('visible');
+            });
+        }, observerOptions);
+        document.querySelectorAll('.observe-me').forEach(el => observer.observe(el));
+
+        // NAVIGATION
+        function smartNavigate(target) {
+            if (!homeSection.classList.contains('active')) {
+                goHome();
+                setTimeout(() => { scrollToSection(target); }, 100);
+            } else {
+                scrollToSection(target);
+            }
+        }
+
+        function scrollToSection(target) {
+            if(target === 'galeries') document.getElementById('galeries-anchor').scrollIntoView({ behavior: 'smooth' });
+            else if (target === 'about') document.getElementById('about-anchor').scrollIntoView({ behavior: 'smooth' });
+            else if (target === 'contact') document.getElementById('contact-anchor').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function openPage(pageId) {
+            pages.forEach(page => page.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            window.scrollTo(0, 0);
+            floatingBack.classList.add('visible');
+            mainLogo.classList.add('hidden');
+            setTimeout(() => {
+                document.querySelectorAll('.page-section.active .observe-me').forEach(el => observer.observe(el));
+            }, 100);
+        }
+
+        function goHome() {
+            pages.forEach(page => page.classList.remove('active'));
+            homeSection.classList.add('active');
+            window.scrollTo(0, 0);
+            floatingBack.classList.remove('visible');
+            mainLogo.classList.remove('hidden');
+        }
+
+        // SCROLL
+        window.addEventListener('scroll', () => {
+            if (homeSection.classList.contains('active')) {
+                if (window.scrollY > 300) {
+                    floatingBack.classList.add('visible');
+                    mainLogo.classList.add('hidden');
+                } else {
+                    floatingBack.classList.remove('visible');
+                    mainLogo.classList.remove('hidden');
+                }
+            }
+        });
+
+        // CURSEUR
+        const cursor = document.querySelector('.cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+        document.body.addEventListener('mouseover', (e) => {
+            if (e.target.closest('.hover-trigger')) cursor.classList.add('hovered');
+            else cursor.classList.remove('hovered');
+        });
+
+        // LIGHTBOX
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const prevBtn = document.querySelector('.lb-prev');
+        const nextBtn = document.querySelector('.lb-next');
+        
+        let currentGalleryImages = [];
+        let currentIndex = 0;
+
+        document.querySelectorAll('.grid-gallery .image-wrapper img').forEach(img => {
+            img.addEventListener('click', () => {
+                const activePage = document.querySelector('.page-section.active');
+                currentGalleryImages = Array.from(activePage.querySelectorAll('.grid-gallery .image-wrapper img'));
+                currentIndex = currentGalleryImages.indexOf(img);
+                updateLightboxImage();
+                lightbox.classList.add('active');
+                cursor.classList.add('hovered');
+            });
+        });
+
+        function updateLightboxImage() {
+            const src = currentGalleryImages[currentIndex].getAttribute('src');
+            lightboxImg.setAttribute('src', src);
+        }
+
+        function slideImage(direction) {
+            const oldImg = lightboxImg;
+            if (direction === 'next') oldImg.classList.add('slide-out-left');
+            else oldImg.classList.add('slide-out-right');
+
+            setTimeout(() => {
+                if (direction === 'next') currentIndex = (currentIndex + 1) % currentGalleryImages.length;
+                else currentIndex = (currentIndex - 1 + currentGalleryImages.length) % currentGalleryImages.length;
+                
+                oldImg.setAttribute('src', currentGalleryImages[currentIndex].getAttribute('src'));
+                oldImg.classList.remove('slide-out-left', 'slide-out-right');
+                
+                if (direction === 'next') {
+                    oldImg.classList.add('slide-in-right');
+                    setTimeout(() => oldImg.classList.remove('slide-in-right'), 500);
+                } else {
+                    oldImg.classList.add('slide-in-left');
+                    setTimeout(() => oldImg.classList.remove('slide-in-left'), 500);
+                }
+            }, 300);
+        }
+
+        prevBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            slideImage('prev');
+        });
+
+        nextBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            slideImage('next');
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (!lightbox.classList.contains('active')) return;
+            if (e.key === 'ArrowLeft') slideImage('prev');
+            else if (e.key === 'ArrowRight') slideImage('next');
+            else if (e.key === 'Escape') {
+                lightbox.classList.remove('active');
+                cursor.classList.remove('hovered');
+            }
+        });
+
+        lightbox.addEventListener('click', (e) => {
+            if (e.target !== lightboxImg && !e.target.closest('.lb-arrow')) {
+                lightbox.classList.remove('active');
+                cursor.classList.remove('hovered');
+            }
+        });
+    </script>
+</body>
+</html>
